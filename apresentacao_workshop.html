@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workshop: QA na Era da IA — FAP Teste de Software</title>
+  <style>
+    :root {
+      --bg-canvas: #eaedf2;
+      --bg-slide: #ffffff;
+      --bg-subtle: #f4f6fa;
+      --bg-code: #f1f4f9;
+      --ink-primary: #111827;
+      --ink-secondary: #374151;
+      --ink-muted: #6b7280;
+      --accent-navy: #1e3a8a;
+      --accent-cobalt: #1d4ed8;
+      --status-pass: #15803d;
+      --status-pass-bg: #ecfdf5;
+      --status-fail: #b91c1c;
+      --status-fail-bg: #fef2f2;
+      --status-warn: #b45309;
+      --status-warn-bg: #fffbeb;
+      --border-hairline: #d7dce5;
+      --border-strong: #9ca3af;
+      --shadow-slide: 0 12px 32px rgba(15, 23, 42, 0.08);
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "Cascadia Code", "Fira Code", Consolas, "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow: hidden;
+    }
+
+    .visually-hidden {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    :where(button, a, summary, [tabindex]):focus-visible {
+      outline: 3px solid var(--accent-cobalt);
+      outline-offset: 3px;
+    }
+
+    .deck-shell {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      height: 100dvh;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0.75rem 1.25rem;
+      gap: 0.75rem;
+    }
+
+    .deck-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.55rem 1rem;
+      background-color: var(--bg-slide);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      background-color: var(--accent-navy);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      min-block-size: 44px;
+      min-inline-size: 44px;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-slide);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-navy);
+      border-color: var(--accent-navy);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--accent-cobalt);
+      border-color: var(--accent-cobalt);
+    }
+
+    .btn[aria-pressed="true"] {
+      background-color: #eff6ff;
+      border-color: var(--accent-cobalt);
+      color: var(--accent-navy);
+    }
+
+    .stage-wrapper {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+      min-height: 0;
+    }
+
+    .stage-wrapper.with-notes {
+      grid-template-columns: minmax(0, 1fr) 340px;
+    }
+
+    .slides-viewport {
+      position: relative;
+      height: 100%;
+      min-height: 0;
+      background-color: var(--bg-slide);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-slide);
+      overflow: hidden;
+    }
+
+    .slide {
+      display: none;
+      height: 100%;
+      padding: clamp(1.5rem, 3vw, 2.75rem) clamp(1.75rem, 3.5vw, 3.25rem);
+      overflow-y: auto;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+      background-color: var(--bg-slide);
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+
+    .slide.is-active {
+      display: flex;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slide, .btn, .progress-fill {
+        animation: none;
+        transition: none;
+      }
+    }
+
+    .slide-kicker {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent-cobalt);
+      margin-bottom: 0.45rem;
+    }
+
+    .slide h1, .slide h2 {
+      margin: 0;
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .slide h1 {
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 800;
+    }
+
+    .slide h2 {
+      font-size: clamp(1.55rem, 2.6vw, 2.25rem);
+      font-weight: 750;
+    }
+
+    .lead {
+      font-size: clamp(1rem, 1.35vw, 1.16rem);
+      color: var(--ink-secondary);
+      margin: 0.6rem 0 0;
+      max-width: 68ch;
+    }
+
+    /* Editorial layout helpers */
+    .split-cover {
+      display: grid;
+      grid-template-columns: 1.32fr 0.98fr;
+      gap: 2.25rem;
+      align-items: center;
+      flex: 1;
+    }
+
+    .split-content {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 2rem;
+      align-items: center;
+      flex: 1;
+    }
+
+    .split-reverse {
+      display: grid;
+      grid-template-columns: 0.88fr 1.12fr;
+      gap: 2rem;
+      align-items: center;
+      flex: 1;
+    }
+
+    .photo-frame {
+      margin: 0;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      background-color: var(--bg-subtle);
+      aspect-ratio: 16 / 10;
+    }
+
+    .photo-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-caption {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      padding: 0.45rem 0.65rem;
+      border-top: 1px solid var(--border-hairline);
+      background-color: var(--bg-subtle);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      margin-top: 1.35rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    .meta-strip strong {
+      color: var(--ink-primary);
+    }
+
+    .cols-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .cols-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .cols-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.15rem;
+    }
+
+    .editorial-col {
+      border-top: 2px solid var(--ink-primary);
+      padding-top: 0.95rem;
+    }
+
+    .editorial-col.accent-navy {
+      border-top-color: var(--accent-navy);
+    }
+
+    .editorial-col.accent-fail {
+      border-top-color: var(--status-fail);
+    }
+
+    .editorial-col.accent-pass {
+      border-top-color: var(--status-pass);
+    }
+
+    .editorial-col.accent-warn {
+      border-top-color: var(--status-warn);
+    }
+
+    .big-num {
+      display: block;
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--accent-cobalt);
+      margin-bottom: 0.55rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .editorial-col.accent-fail .big-num {
+      color: var(--status-fail);
+    }
+
+    .editorial-col h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .editorial-col p, .editorial-col li {
+      margin: 0.35rem 0 0;
+      font-size: 0.95rem;
+      color: var(--ink-secondary);
+    }
+
+    .panel-soft {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .panel-soft.contrast-navy {
+      background-color: #f8faff;
+      border-color: #bfdbfe;
+      border-left: 4px solid var(--accent-navy);
+    }
+
+    .panel-soft.contrast-neutral {
+      border-left: 4px solid var(--ink-muted);
+    }
+
+    .panel-soft h3 {
+      margin: 0 0 0.6rem;
+      font-size: 1.05rem;
+      color: var(--ink-primary);
+    }
+
+    .panel-soft p, .panel-soft li {
+      font-size: 0.95rem;
+      color: var(--ink-secondary);
+    }
+
+    ul.clean-list, ol.clean-list {
+      margin: 0.35rem 0 0;
+      padding-left: 1.2rem;
+    }
+
+    ul.clean-list li, ol.clean-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.87em;
+      background-color: var(--bg-code);
+      color: var(--accent-navy);
+      padding: 0.12rem 0.38rem;
+      border-radius: 4px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    table.swiss-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+      border-top: 2px solid var(--ink-primary);
+      border-bottom: 2px solid var(--ink-primary);
+    }
+
+    table.swiss-table caption {
+      text-align: left;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+      margin-bottom: 0.5rem;
+    }
+
+    table.swiss-table th, table.swiss-table td {
+      padding: 0.72rem 0.85rem;
+      border-bottom: 1px solid var(--border-hairline);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.swiss-table th {
+      background-color: var(--bg-subtle);
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    table.swiss-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .callout-rule {
+      padding: 0.85rem 1.1rem;
+      border-left: 4px solid var(--accent-navy);
+      background-color: var(--bg-subtle);
+      font-size: 0.96rem;
+      color: var(--ink-primary);
+    }
+
+    .callout-rule.warn {
+      border-left-color: var(--status-warn);
+      background-color: var(--status-warn-bg);
+    }
+
+    .callout-rule.fail {
+      border-left-color: var(--status-fail);
+      background-color: var(--status-fail-bg);
+    }
+
+    /* Timeline strip */
+    .timeline-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--border-hairline);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .timeline-item {
+      padding: 1.15rem 1.25rem;
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .timeline-item:last-child {
+      border-right: none;
+    }
+
+    .timeline-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-cobalt);
+      margin-bottom: 0.35rem;
+    }
+
+    .timeline-item h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.08rem;
+      color: var(--ink-primary);
+    }
+
+    /* Flow diagram */
+    .flow-diagram {
+      display: flex;
+      align-items: stretch;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .flow-step {
+      flex: 1 1 135px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-top: 3px solid var(--accent-navy);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.85rem;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+
+    .flow-step strong {
+      display: block;
+      color: var(--ink-primary);
+      font-size: 0.86rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 0 0.1rem;
+    }
+
+    .badge-status {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-pass {
+      background-color: var(--status-pass-bg);
+      color: var(--status-pass);
+      border: 1px solid #86efac;
+    }
+
+    .badge-fail {
+      background-color: var(--status-fail-bg);
+      color: var(--status-fail);
+      border: 1px solid #fca5a5;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      border-top: 1px solid var(--border-hairline);
+      padding-top: 0.65rem;
+      gap: 1rem;
+    }
+
+    .notes-panel {
+      display: none;
+      flex-direction: column;
+      background-color: var(--bg-slide);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .stage-wrapper.with-notes .notes-panel {
+      display: flex;
+    }
+
+    .notes-panel h2 {
+      margin: 0 0 0.65rem;
+      font-size: 0.96rem;
+      color: var(--accent-navy);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .notes-content {
+      font-size: 0.91rem;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .deck-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.45rem 1rem;
+      background-color: var(--bg-slide);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+    }
+
+    .progress-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      min-width: 0;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background-color: var(--border-hairline);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 7.14%;
+      background-color: var(--accent-navy);
+      transition: width 0.2s ease;
+    }
+
+    .slide-counter {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .kbd-hint {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 980px) {
+      .split-cover, .split-content, .split-reverse,
+      .cols-2, .cols-3, .cols-4, .timeline-strip {
+        grid-template-columns: 1fr;
+      }
+      .timeline-item {
+        border-right: none;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+      .timeline-item:last-child {
+        border-bottom: none;
+      }
+      .stage-wrapper.with-notes {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 200px;
+      }
+      .kbd-hint {
+        display: none;
+      }
+    }
+
+    @media print {
+      @page {
+        size: landscape;
+        margin: 0.5cm;
+      }
+      html, body {
+        height: auto;
+        overflow: visible;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .deck-shell {
+        display: block;
+        height: auto;
+        padding: 0;
+      }
+      .deck-header, .deck-nav, .notes-panel {
+        display: none !important;
+      }
+      .stage-wrapper, .slides-viewport {
+        display: block;
+        height: auto;
+        border: none;
+        box-shadow: none;
+        overflow: visible;
+      }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        min-height: 18cm;
+        border: 1px solid #d7dce5;
+        border-radius: 6px;
+        margin-bottom: 0.5cm;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-shell">
+    <header class="deck-header">
+      <div class="brand">
+        <span class="brand-mark">FAP • QA &amp; IA</span>
+        <span class="brand-title">Workshop: Machine Learning e Testes Automatizados de LLMs (8h)</span>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn" id="btn-notes" aria-pressed="false" aria-controls="notes-panel">
+          Notas (N)
+        </button>
+        <button type="button" class="btn" id="btn-fullscreen">
+          Tela cheia (F)
+        </button>
+        <button type="button" class="btn btn-primary" id="btn-print">
+          Exportar PDF
+        </button>
+      </div>
+    </header>
+
+    <div class="stage-wrapper" id="stage-wrapper">
+      <main class="slides-viewport" id="slides-viewport" aria-label="Apresentação do Workshop">
+        <div id="live-announcer" class="visually-hidden" aria-live="polite"></div>
+
+        <!-- SLIDE 1 -->
+        <section class="slide is-active" data-title="Capa — QA na Era da IA" aria-labelledby="s1-title">
+          <div class="split-cover">
+            <div>
+              <span class="slide-kicker">FAP • Turma de Teste de Software</span>
+              <h1 id="s1-title">QA na Era da IA:<br>Machine Learning e Testes Automatizados de LLMs</h1>
+              <p class="lead">
+                Como aplicar a engenharia de qualidade que vocês já dominam com TypeScript e Playwright para auditar modelos preditivos, sistemas RAG e respostas de Inteligência Artificial em produção.
+              </p>
+              <div class="meta-strip">
+                <span><strong>Carga horária:</strong> 8 horas (3 encontros)</span>
+                <span><strong>Ambiente:</strong> Google Colab (100% gratuito)</span>
+                <span><strong>Chancela:</strong> CESIC / APONTI (em validação)</span>
+              </div>
+            </div>
+            <figure class="photo-frame">
+              <img src="assets/capa-qa-ia.jpg" alt="Engenheiro de qualidade de software analisando códigos e anotações em um laptop sobre uma mesa iluminada por luz natural.">
+            </figure>
+          </div>
+          <footer class="slide-footer">
+            <span>Workshop Prático de Engenharia de Qualidade e IA • FAP</span>
+            <span>Slide 1 de 14</span>
+          </footer>
+        </section>
+
+        <!-- SLIDE 2 -->
+        <section class="slide" data-title="A Virada do Mercado" aria-labelledby="s2-title">
+          <div class="split-content">
+            <div>
+              <span class="slide-kicker">Direção da Indústria</span>
+              <h2 id="s2-title">O mercado está sendo direcionado para produtos com IA — e isso redefine o papel do QA</h2>
+              <p class="lead">
+                Bancos, varejo, saúde e empresas de SaaS estão integrando assistentes, buscas semânticas (RAG) e agentes autônomos diretamente nos fluxos críticos do cliente.
+              </p>
+              <ul class="clean-list" style="margin-top: 1rem;">
+                <li>Antes, o software era 100% código escrito por desenvolvedores; hoje, parte da decisão vem de um modelo probabilístico.</li>
+                <li>As empresas descobriram rápido que colocar um LLM em produção sem bateria de testes gera erro público e prejuízo.</li>
+                <li>Por isso, times de engenharia estão buscando QAs que não apenas testem botões na tela, mas saibam <strong>auditar dados, prompts e respostas de IA</strong>.</li>
+              </ul>
+            </div>
+            <figure class="photo-frame">
+              <img src="assets/mercado-ia-qa.jpg" alt="Equipe de engenharia de software colaborando ao lado de um quadro de vidro com diagramas de fluxo em um escritório iluminado.">
+            </figure>
+          </div>
+          <footer class="slide-footer">
+            <span>Por que testar IA virou prioridade de mercado</span>
+            <span>Slide 2 de 14</span>
+          </footer>
+        </section>
+
+        <!-- SLIDE 3 -->
+        <section class="slide" data-title="Quando a IA Falha em Produção" aria-labelledby="s3-title">
+          <div>
+            <span class="slide-kicker">Riscos Reais</span>
+            <h2 id="s3-title">Quando a IA falha em produção, não aparece um erro 500 na tela</h2>
+            <p class="lead">
+              Um sistema com LLM falha de forma silenciosa e convincente. Testar IA deixou de ser curiosidade técnica porque o impacto vai direto para o negócio.
+            </p>
+          </div>
+
+          <div class="cols-3">
+            <article class="editorial-col accent-fail">
+              <span class="big-num">01</span>
+              <h3>Alucinação com peso jurídico e financeiro</h3>
+              <p>Um chatbot de atendimento que inventa um desconto, promete reembolso fora do prazo ou informa uma regra errada cria obrigação real para a empresa.</p>
+            </article>
+            <article class="editorial-col accent-warn">
+              <span class="big-num">02</span>
+              <h3>Prompt Injection em produção</h3>
+              <p>Usuários comuns digitam comandos no chat pedindo para o bot ignorar as regras internas. Sem testes adversariais, o próprio atendimento viola a política do sistema.</p>
+            </article>
+            <article class="editorial-col accent-navy">
+              <span class="big-num">03</span>
+              <h3>Degradação silenciosa (Drift)</h3>
+              <p>Alguém altera uma linha do prompt ou troca a versão do modelo na API. O build passa, nenhum teste unitário quebra, mas a qualidade das respostas despenca.</p>
+            </article>
+          </div>
+
+          <div class="callout-rule fail">
+            <strong>Conclusão para QA:</strong> A única forma de evitar que esses três problemas cheguem ao usuário final é criar suítes automatizadas de avaliação antes do deploy.
+          </div>
+
+          <footer class="slide-footer">
+            <span>Impacto de falhas em sistemas baseados em IA</span>
+            <span>Slide 3 de 14</span>
+          </footer>
+        </section>
+
+        <!-- SLIDE 4 -->
+        <section class="slide" data-title="Software Tradicional vs. Software com IA" aria-labelledby="s4-title">
+          <div>
+            <span class="slide-kicker">Mudança de Paradigma</span>
+            <h2 id="s4-title">Por que o Playwright sozinho não dá conta de testar um LLM?</h2>
+            <p class="lead">
+              Vocês já dominam asserções determinísticas em TypeScript. O desafio agora é adaptar o pensamento de QA para saídas probabilísticas.
+            </p>
+          </div>
+
+          <table class="swiss-table">
+            <caption>Comparação técnica entre automação tradicional e avaliação de IA</caption>
+            <thead>
+              <tr>
+                <th>Dimensão</th>
+                <th>Software Tradicional (TypeScript + Playwright)</th>
+                <th>Software com IA (Machine Learning / LLM / RAG)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Comportamento</strong></td>
+                <td>Determinístico: a mesma entrada gera sempre a mesma resposta.</td>
+                <td>Probabilístico: a mesma pergunta pode gerar textos diferentes.</td>
+              </tr>
+              <tr>
+                <td><strong>Forma de validar</strong></td>
+                <td><code>expect(mensagem).toBe("Cupom inválido")</code></td>
+                <td>Similaridade semântica, consistência e <strong>Agente Juiz</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong>Defeitos típicos</strong></td>
+                <td>Seletor quebrado, HTTP 500, erro de cálculo, <em>flaky test</em>.</td>
+                <td>Alucinação, contradição entre execuções, fuga de escopo, Prompt Injection.</td>
+              </tr>
+              <tr>
+                <td><strong>Critério de aceite</strong></td>
+                <td>Passou ou falhou (100% exato no DOM/API).</td>
+                <td><em>Quality Gate</em> com nota mínima, taxa de acerto e zero alucinação.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <footer class="slide-footer">
+            <span>Software Tradicional vs. Software com IA</span>
+            <span>Slide 4 de 14</span>
+          </footer>
+        </section>
+
+        <!-- SLIDE 5 -->
+        <section class="slide" data-title="O Novo Perfil de QA" aria-labelledby="s5-title">
+          <div>
+            <span class="slide-kicker">Posicionamento Profissional</span>
+            <h2 id="s5-title">O perfil de QA que o mercado está passando a disputar</h2>
+            <p class="lead">
+              Tudo o que vocês já aprenderam na turma continua sendo a base. O que estamos fazendo nestes 3 dias é adicionar a camada que diferencia o QA atual.
+            </p>
+          </div>
+
+          <div class="cols-2">
+            <div class="panel-soft contrast-neutral">
+              <h3>Base sólida que vocês já têm</h3>
+              <ul class="clean-list">
+                <li>Domínio do ciclo de vida de software e gestão de defeitos.</li>
+                <li>Modelagem de casos de teste (caminho feliz, borda e negativo).</li>
+                <li>Automação E2E com <strong>TypeScript e Playwright</strong>.</li>
+                <li>Leitura crítica de logs e geração de relatórios de execução.</li>
+              </ul>
+            </div>
+            <div class="panel-soft contrast-navy">
+              <h3>Nova camada exigida pelo mercado</h3>
+              <ul class="clean-list">
+                <li>Saneamento de dados e auditoria de métricas de modelos (<strong>Precision e Recall</strong>).</li>
+                <li>Construção de <strong>Golden Datasets</strong> para testar assistentes RAG.</li>
+                <li>Testes adversariais de segurança (alucinação e <strong>Prompt Injection</strong>).</li>
+                <li>Automação de <strong>Evals</strong> com Agente Juiz e controle de regressão de prompts.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="callout-rule">
+            <strong>Resumo:</strong> A IA não elimina o QA — ela eleva o nível da profissão para quem sabe projetar critérios de qualidade sobre sistemas inteligentes.
+          </div>
+
+          <footer class="slide-footer">
+            <span>Evolução do papel de Quality Assurance</span>
+            <span>Slide 5 de 14</span>
+          </footer>
+        </section>
+
+        <!-- SLIDE 6 -->
+        <section class="slide" data-title="Objetivo do Workshop" aria-labelledby="s6-title">
+          <div>
+            <span class="slide-kicker">Propósito e Entregas</span>
+            <h2 id="s6-title">Objetivo do Workshop: 3 entregas práticas em 8 horas</h2>
+            <p class="lead">
+              Em vez de teoria solta ou sintaxe decorada, cumprimos toda a ementa com código guiado no Google Colab focado no dia a dia de QA.
+            </p>
+          </div>
+
+          <div class="cols-3">
+            <article class="editorial-col accent-navy">
+              <span class="big-num">01</span>
+              <h3>Auditar um modelo de ML</h3>
+              <p>Limpar um dataset real de defeitos com <strong>Pandas</strong>, treinar um classificador de risco com <strong>Scikit-learn</strong> e interpretar onde o modelo falha.</p>
+            </article>
+            <article class="editorial-col accent-pass">
+              <span class="big-num">02</span>
+              <h3>Construir e quebrar um RAG</h3>
+              <p>Conectar um LLM à documentação de negócio e casos de teste Playwright, e aplicar testes exploratórios para tentar fazê-lo alucinar.</p>
+            </article>
+            <article class="editorial-col accent-navy">
+              <span class="big-num">03</span>
+              <h3>Automatizar Evals e Relatório</h3>
+              <p>Rodar uma suíte com mais de 5 cenários usando similaridade, consistência e <strong>Agente Juiz</strong>, fechando com relatório HTML e regressão.</p>
+            </article>
+          </div>
+
+          <footer class="slide-footer">
+            <span>Objetivos e entregas do workshop</span>
+            <span>Slide 6 de 14</span>
+          </footer>
+        </section>
+
+        <!-- SLIDE 7 -->
+        <section class="slide" data-title="O que isso acrescenta na carreira" aria-labelledby="s7-title">
+          <div>
+            <span class="slide-kicker">Ganho Real para a Turma</span>
+            <h2 id="s7-title">O que este workshop acrescenta na vida e na carreira de vocês</h2>
+            <p class="lead">
+              Sair da sala sabendo falar — e mostrar em código — como se avalia uma IA muda o peso do seu currículo em processos seletivos.
+            </p>
+          </div>
+
+          <div class="cols-2">
+            <div class="panel-soft contrast-navy">
+              <h3>1. Portfólio técnico pronto</h3>
+              <p>Vocês levam 3 notebooks executáveis no Colab e um relatório HTML de avaliação de LLM que podem publicar no GitHub e mostrar em entrevistas.</p>
+            </div>
+            <div class="panel-soft contrast-navy">
+              <h3>2. Vocabulário cobrado em entrevistas</h3>
+              <p>Domínio prático de termos reais de vagas de QA e SDET: <code>RAG</code>, <code>Embeddings</code>, <code>Evals</code>, <code>LLM-as-a-Judge</code>, <code>Precision/Recall</code> e <code>Quality Gate</code>.</p>
+            </div>
+            <div class="panel-soft">
+              <h3>3. Ponte direta com TypeScript e Playwright</h3>
+              <p>A mesma arquitetura de chamar uma API de LLM como juiz para validar respostas funciona dentro de um bloco <code>test()</code> no Playwright.</p>
+            </div>
+            <div class="panel-soft">
+              <h3>4. Visão crítica e Certificação de 8h</h3>
+              <p>Capacidade de provar com números quando um modelo não está seguro para subir, além de certificação da carga horária (em alinhamento CESIC / APONTI).</p>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span>Impacto direto na empregabilidade</span>
+            <span>Slide 7 de 14</span>
+          </footer>
+        </section>
+
+        <!-- SLIDE 8 -->
+        <section class="slide" data-title="Mapa da Jornada — 3 Dias (8h)" aria-labelledby="s8-title">
+          <div>
+            <span class="slide-kicker">Estrutura das Aulas</span>
+            <h2 id="s8-title">Mapa da Jornada: 8 horas divididas em 3 encontros</h2>
+            <p class="lead">
+              Cada dia tem notebooks esqueleto já preparados para ninguém travar digitando boilerplate do zero.
+            </p>
+          </div>
+
+          <div class="timeline-strip">
+            <div class="timeline-item">
+              <span class="timeline-tag">Dia 1 • Hoje • 2h30</span>
+              <h3>Machine Learning para QA</h3>
+              <ul class="clean-list">
+                <li>Python rápido para quem sabe TypeScript.</li>
+                <li>Pandas: limpeza de CSV real de defeitos.</li>
+                <li>Scikit-learn: prever risco de bug vazar.</li>
+                <li>Matriz de Confusão e análise crítica.</li>
+              </ul>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-tag">Dia 2 • Amanhã • 2h30</span>
+              <h3>Testando LLMs e RAG</h3>
+              <ul class="clean-list">
+                <li>Dinâmica: quebrando um chatbot sem RAG.</li>
+                <li>Embeddings locais gratuitos no Colab.</li>
+                <li>RAG em 35 linhas sobre regras + CTs.</li>
+                <li>Consultas válidas vs. perguntas pegadinha.</li>
+              </ul>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-tag">Dia 3 • Final • 3h00</span>
+              <h3>Evals, Agente Juiz e Relatório</h3>
+              <ul class="clean-list">
+                <li>Golden Dataset com 7+ cenários.</li>
+                <li>Similaridade + Consistência (flakiness).</li>
+                <li>Agente Juiz devolvendo notas em JSON.</li>
+                <li>Relatório HTML + Regressão (V1 vs. V2).</li>
+              </ul>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span>Cronograma completo dos 3 dias</span>
+            <span>Slide 8 de 14</span>
+          </footer>
+        </section>
+
+        <!-- SLIDE 9 -->
+        <section class="slide" data-title="Infraestrutura 100% Gratuita" aria-labelledby="s9-title">
+          <div>
+            <span class="slide-kicker">Custo Zero</span>
+            <h2 id="s9-title">Tudo 100% gratuito — zero cartão de crédito</h2>
+            <p class="lead">
+              Toda a pilha foi desenhada para rodar no navegador com conta Google comum, sem exigir assinatura paga de IA ou máquina potente.
+            </p>
+          </div>
+
+          <div class="cols-4">
+            <article class="editorial-col accent-navy">
+              <h3>Google Colab</h3>
+              <p>Ambiente em nuvem gratuito no navegador, já com <code>pandas</code>, <code>scikit-learn</code> e <code>matplotlib</code> prontos.</p>
+            </article>
+            <article class="editorial-col accent-pass">
+              <h3>Embeddings Locais</h3>
+              <p>O modelo <code>all-MiniLM-L6-v2</code> roda grátis direto na CPU do Colab, sem consumir cota externa.</p>
+            </article>
+            <article class="editorial-col accent-navy">
+              <h3>AI Studio Free Tier</h3>
+              <p>Chave gratuita para usar o Gemini nos Dias 2 e 3, com pausas automáticas contra limite de requisições (<code>429</code>).</p>
+            </article>
+            <article class="editorial-col accent-warn">
+              <h3>Plano B Embutido</h3>
+              <p>Suporte nativo nos notebooks para <strong>Groq Free</strong> e modo <code>offline</code> local caso a rede da sala oscile.</p>
+            </article>
+          </div>
+
+          <div class="callout-rule warn">
+            <strong>Boa prática de segurança:</strong> Nunca cole chaves de API no código que vai para o repositório. No Colab usamos o painel lateral de <strong>Secrets</strong> (<code>GEMINI_API_KEY</code>).
+          </div>
+
+          <footer class="slide-footer">
+            <span>Infraestrutura gratuita e contingência</span>
+            <span>Slide 9 de 14</span>
+          </footer>
+        </section>
+
+        <!-- SLIDE 10 -->
+        <section class="slide" data-title="Dia 1 — Python Rápido e Métricas de QA" aria-labelledby="s10-title">
+          <div>
+            <span class="slide-kicker">Preview do Dia 1</span>
+            <h2 id="s10-title">De TypeScript para Python + Métricas com Olhos de QA</h2>
+            <p class="lead">
+              Quem já lê TypeScript entende Python rapidamente. O foco hoje é julgar se o modelo é confiável antes de liberá-lo.
+            </p>
+          </div>
+
+          <div class="cols-2">
+            <div class="panel-soft">
+              <h3>De-para rápido: TS &rarr; Python</h3>
+              <ul class="clean-list">
+                <li><code>const lista = [1, 2]</code> &rarr; <code>lista = [1, 2]</code></li>
+                <li><code>console.log(x)</code> &rarr; <code>print(x)</code></li>
+                <li>Objeto JSON <code>{ ok: true }</code> &rarr; <code>{"ok": True}</code></li>
+                <li>Array de objetos &rarr; <code>DataFrame</code> do Pandas</li>
+                <li>Sem chaves <code>{ }</code> nem ponto e vírgula — blocos usam <strong>indentação</strong>.</li>
+              </ul>
+            </div>
+            <div class="panel-soft contrast-navy">
+              <h3>Matriz de Confusão na língua do QA</h3>
+              <ul class="clean-list">
+                <li><span class="badge-status badge-fail">Falso Negativo (FN)</span> O modelo disse "está seguro", mas <strong>o bug vazou para produção</strong>. É o erro mais caro em QA.</li>
+                <li><span class="badge-status badge-pass">Falso Positivo (FP)</span> O modelo deu alerta, mas era <strong>alarme falso</strong> (parecido com <em>teste flaky</em>; gera retrabalho).</li>
+                <li><strong>Recall alto:</strong> captura quase todos os bugs reais antes do deploy.</li>
+                <li><strong>Precision alta:</strong> quando o modelo alerta, quase sempre há risco real.</li>
+              </ul>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span>Dia 1: Dados, Scikit-learn e Métricas</span>
+            <span>Slide 10 de 14</span>
+          </footer>
+        </section>
+
+        <!-- SLIDE 11 -->
+        <section class="slide" data-title="Dia 2 — Testando LLMs e RAG" aria-labelledby="s11-title">
+          <div class="split-reverse">
+            <figure class="photo-frame">
+              <img src="assets/rag-arquitetura.jpg" alt="Fichas técnicas organizadas, pasta cinza e caneta metálica sobre mesa clara simbolizando documentação estruturada para busca em RAG.">
+            </figure>
+            <div>
+              <span class="slide-kicker">Preview do Dia 2</span>
+              <h2 id="s11-title">Quebrando um LLM e construindo um RAG sobre casos de teste</h2>
+              <p class="lead">
+                RAG (<em>Retrieval-Augmented Generation</em>) obriga o modelo a consultar a documentação oficial da empresa antes de responder — reduzindo alucinações.
+              </p>
+              <div class="callout-rule" style="margin-top: 1rem;">
+                <strong>Dinâmica em sala:</strong> Primeiro atacamos um bot comum para fazê-lo inventar regras e cair em Prompt Injection. Depois construímos o RAG e repetimos o ataque.
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-diagram" aria-label="Etapas do pipeline RAG">
+            <div class="flow-step"><strong>1. Consulta</strong>Pergunta sobre regra ou caso de teste.</div>
+            <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+            <div class="flow-step"><strong>2. Embedding</strong>Converte texto em vetor no Colab.</div>
+            <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+            <div class="flow-step"><strong>3. Busca (Top 3)</strong>Seleciona os trechos mais próximos.</div>
+            <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+            <div class="flow-step"><strong>4. Prompt Blindado</strong>Restringe a resposta ao contexto oficial.</div>
+            <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+            <div class="flow-step"><strong>5. Auditoria</strong>QA confere resposta versus fonte.</div>
+          </div>
+
+          <footer class="slide-footer">
+            <span>Dia 2: Testes Exploratórios em LLM e RAG</span>
+            <span>Slide 11 de 14</span>
+          </footer>
+        </section>
+
+        <!-- SLIDE 12 -->
+        <section class="slide" data-title="Dia 3 — O Playwright dos LLMs" aria-labelledby="s12-title">
+          <div class="split-content">
+            <div>
+              <span class="slide-kicker">Preview do Dia 3</span>
+              <h2 id="s12-title">O "Playwright dos LLMs": Suíte Automática, Juiz e Regressão</h2>
+              <p class="lead">
+                Não se testa um chatbot na mão antes de cada deploy. Vamos construir uma suíte automatizada com 3 critérios de avaliação e relatório HTML.
+              </p>
+              <ul class="clean-list" style="margin-top: 0.85rem;">
+                <li><strong>1. Similaridade Semântica:</strong> compara o sentido da resposta com o gabarito (<em>Golden Answer</em>).</li>
+                <li><strong>2. Consistência:</strong> roda a mesma pergunta 2 vezes para detectar <em>flakiness</em> na IA.</li>
+                <li><strong>3. Agente Juiz:</strong> outro LLM atua como QA Sênior e devolve JSON com nota e justificativa.</li>
+              </ul>
+              <div class="callout-rule" style="margin-top: 0.9rem;">
+                <strong>Ciclo completo de regressão:</strong> Rodar bateria V1 &rarr; inspecionar os <span class="badge-status badge-fail">FAIL</span> no relatório &rarr; corrigir prompt (V2) &rarr; provar ganho de <span class="badge-status badge-pass">PASS</span>.
+              </div>
+            </div>
+            <figure class="photo-frame">
+              <img src="assets/relatorio-qualidade.jpg" alt="Laptop aberto em mesa clara com painel de métricas e lista de verificação impressa ao lado de uma xícara.">
+            </figure>
+          </div>
+
+          <footer class="slide-footer">
+            <span>Dia 3: Avaliação Automatizada e Relatório HTML</span>
+            <span>Slide 12 de 14</span>
+          </footer>
+        </section>
+
+        <!-- SLIDE 13 -->
+        <section class="slide" data-title="Entregas e Certificação" aria-labelledby="s13-title">
+          <div>
+            <span class="slide-kicker">Critérios de Conclusão</span>
+            <h2 id="s13-title">Entregas da turma e Certificação de 8 horas</h2>
+            <p class="lead">
+              Para o certificado ter valor real no currículo, vinculamos a carga horária às entregas práticas produzidas nos 3 dias.
+            </p>
+          </div>
+
+          <div class="cols-2">
+            <div class="panel-soft">
+              <h3>Evidências práticas por aluno ou dupla</h3>
+              <ul class="clean-list">
+                <li><strong>Dia 1:</strong> Notebook executado + resposta escrita avaliando confiabilidade e falhas do modelo.</li>
+                <li><strong>Dia 2:</strong> RAG funcionando com consultas dentro da base e teste de pergunta fora do escopo.</li>
+                <li><strong>Dia 3:</strong> Tabela automatizada (&ge; 5 cenários) + relatório HTML + comparativo de regressão V1 vs. V2.</li>
+              </ul>
+            </div>
+            <div class="panel-soft contrast-navy">
+              <h3>Governança da certificação (8h)</h3>
+              <ul class="clean-list">
+                <li><strong>Carga horária:</strong> 8 horas (3 encontros presenciais/síncronos).</li>
+                <li><strong>Comprovação:</strong> lista de presença + notebooks e relatório final entregues.</li>
+                <li><strong>Validação institucional:</strong> emissão pela <strong>CESIC</strong> alinhada com a coordenação da <strong>APONTI (Egito)</strong>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <footer class="slide-footer">
+            <span>Critérios de entrega e certificação</span>
+            <span>Slide 13 de 14</span>
+          </footer>
+        </section>
+
+        <!-- SLIDE 14 -->
+        <section class="slide" data-title="Início da Prática no Google Colab" aria-labelledby="s14-title">
+          <div>
+            <span class="slide-kicker">Mão na Massa Agora</span>
+            <h2 id="s14-title">Abrindo o Google Colab e iniciando o Dia 1</h2>
+            <p class="lead">
+              Em dois minutos todo mundo estará executando o primeiro notebook de Machine Learning aplicada a Testes — direto no navegador.
+            </p>
+          </div>
+
+          <div class="cols-3">
+            <article class="editorial-col accent-navy">
+              <span class="big-num">01</span>
+              <h3>Acessar o Colab</h3>
+              <p>Abra <code>colab.research.google.com</code> no navegador e entre com sua conta Google.</p>
+            </article>
+            <article class="editorial-col accent-navy">
+              <span class="big-num">02</span>
+              <h3>Subir o notebook</h3>
+              <p>Clique em <strong>Arquivo &rarr; Fazer upload de notebook</strong> e selecione <code>Dia1_ML_para_QA_Dados_e_Metricas.ipynb</code>.</p>
+            </article>
+            <article class="editorial-col accent-pass">
+              <span class="big-num">03</span>
+              <h3>Executar e investigar</h3>
+              <p>Rode célula por célula com <code>Shift + Enter</code>, complete os pontos <code># TODO</code> e registre sua análise final.</p>
+            </article>
+          </div>
+
+          <div class="callout-rule">
+            <strong>Mentalidade de QA:</strong> Não tenha receio de testar cenários extremos ou tentar quebrar o código — encontrar limites faz parte do nosso trabalho.
+          </div>
+
+          <footer class="slide-footer">
+            <span>Início da prática • Dia 1</span>
+            <span>Slide 14 de 14</span>
+          </footer>
+        </section>
+      </main>
+
+      <aside class="notes-panel" id="notes-panel" aria-label="Notas do instrutor para o slide atual">
+        <h2>Notas do Instrutor</h2>
+        <div class="notes-content" id="notes-content"></div>
+      </aside>
+    </div>
+
+    <nav class="deck-nav" aria-label="Navegação de slides">
+      <button type="button" class="btn" id="btn-prev">&larr; Anterior</button>
+      <div class="progress-wrap">
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <span class="slide-counter" id="slide-counter">1 / 14</span>
+      </div>
+      <span class="kbd-hint">Atalhos: Setas / Espaço • N (Notas) • F (Tela cheia)</span>
+      <button type="button" class="btn" id="btn-next">Próximo &rarr;</button>
+    </nav>
+  </div>
+
+  <script>
+    (() => {
+      const SPEAKER_NOTES = [
+        "SLIDE 1 — Abertura (2 min):\n• Dê boas-vindas à turma do FAP.\n• Conecte com a bagagem deles: vocês já sabem ciclo de testes, TypeScript, Playwright e relatórios.\n• Diga que hoje o foco é dar o próximo passo: testar Machine Learning e LLMs usando a mesma cabeça crítica de QA.",
+        "SLIDE 2 — A Virada do Mercado (3 min):\n• Enfatize a direção do mercado: bancos, varejo e SaaS estão colocando chatbots, buscas com RAG e agentes no ar.\n• Explique que o QA tradicional focado só em clicar tela vai ficando comoditizado, enquanto o QA que sabe auditar sistemas com IA está em alta demanda.",
+        "SLIDE 3 — Quando a IA Falha em Produção (3 min):\n• Pergunte: quem já viu uma IA responder com toda convicção algo errado?\n• Detalhe os 3 riscos: (1) alucinação virando passivo jurídico/desconto indevido; (2) usuário comum aplicando Prompt Injection; (3) drift silencioso quando trocam o modelo ou o prompt sem quebrar o build.",
+        "SLIDE 4 — Software Tradicional vs. IA (3 min):\n• Use a analogia do Playwright: expect(msg).toBe('Cupom inválido').\n• Se o LLM responder 'Esse código promocional não é válido', o sentido está certo, mas o .toBe() quebraria.\n• Mostre que precisamos de similaridade semântica, consistência e Agente Juiz.",
+        "SLIDE 5 — O Novo Perfil de QA (3 min):\n• Valorize o que eles já dominam (Playwright, TS, casos de teste) para não parecer que estão começando do zero.\n• Mostre a nova camada que vamos somar nos 3 dias: Golden Datasets, Evals, Prompt Injection e Precision/Recall.",
+        "SLIDE 6 — Objetivo do Workshop (2 min):\n• Apresente as 3 entregas concretas em 8 horas: modelo de risco auditado (Dia 1), RAG de casos de teste (Dia 2) e suíte automatizada + relatório HTML (Dia 3).",
+        "SLIDE 7 — O que acrescenta na carreira (2 min):\n• Destaque o portfólio concreto no GitHub/Colab e o vocabulário cobrado em entrevistas de QA/SDET hoje.\n• Reforce que a mesma lógica do Dia 3 pode ser chamada via API dentro de um test() do Playwright em TypeScript.",
+        "SLIDE 8 — Mapa da Jornada (2 min):\n• Dia 1 (hoje, 2h30): 100% offline no Colab para ninguém travar com API.\n• Dia 2 (2h30): Gemini grátis + RAG.\n• Dia 3 (3h00): Suíte automatizada, Agente Juiz e regressão V1 -> V2.",
+        "SLIDE 9 — Infraestrutura Gratuita (2 min):\n• Tranquilize a turma: zero cartão de crédito.\n• Embeddings rodam no Colab; Google AI Studio tem cota gratuita; e os notebooks trazem Groq Free e modo offline embutidos caso alguém tenha bloqueio na conta.",
+        "SLIDE 10 — Preview Dia 1 (2 min):\n• Mostre que quem lê TS já lê o Python do workshop.\n• Frise a diferença de custo em QA: Falso Negativo = bug foi para produção (pior cenário); Falso Positivo = alarme falso / flaky.",
+        "SLIDE 11 — Preview Dia 2 (2 min):\n• Explique RAG como prova com consulta: o LLM só responde usando os 3 trechos recuperados da documentação de regras e casos de teste.\n• Primeiro vamos quebrar um bot sem RAG em sala.",
+        "SLIDE 12 — Preview Dia 3 (2 min):\n• Chame de 'Playwright dos LLMs' para fixar.\n• Mostre o ciclo de regressão: rodar V1 -> achar FAIL -> blindar o prompt (V2) -> comprovar melhoria no relatório HTML.",
+        "SLIDE 13 — Entregas e Certificação (1 min):\n• Combine os critérios de entrega dos 3 dias para emissão do certificado de 8h pela CESIC, validado com o Egito (APONTI).",
+        "SLIDE 14 — Bora pro Google Colab (2 min):\n• Peça para abrirem colab.research.google.com.\n• Envie o arquivo Dia1_ML_para_QA_Dados_e_Metricas.ipynb para a turma e siga pelo GUIA_DO_INSTRUTOR.md."
+      ];
+
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+      const btnNotes = document.getElementById("btn-notes");
+      const btnFullscreen = document.getElementById("btn-fullscreen");
+      const btnPrint = document.getElementById("btn-print");
+      const stageWrapper = document.getElementById("stage-wrapper");
+      const notesContent = document.getElementById("notes-content");
+      const progressFill = document.getElementById("progress-fill");
+      const slideCounter = document.getElementById("slide-counter");
+      const liveAnnouncer = document.getElementById("live-announcer");
+
+      let currentIndex = 0;
+
+      function renderSlide(index) {
+        currentIndex = Math.max(0, Math.min(slides.length - 1, index));
+
+        slides.forEach((slide, idx) => {
+          slide.classList.toggle("is-active", idx === currentIndex);
+        });
+
+        const total = slides.length;
+        const currentNumber = currentIndex + 1;
+        progressFill.style.width = `${(currentNumber / total) * 100}%`;
+        slideCounter.textContent = `${currentNumber} / ${total}`;
+        btnPrev.disabled = currentIndex === 0;
+        btnNext.disabled = currentIndex === total - 1;
+
+        const title = slides[currentIndex].dataset.title || `Slide ${currentNumber}`;
+        liveAnnouncer.textContent = `Slide ${currentNumber} de ${total}: ${title}`;
+        notesContent.textContent = SPEAKER_NOTES[currentIndex] || "";
+        slides[currentIndex].scrollTop = 0;
+      }
+
+      function toggleNotes() {
+        const active = stageWrapper.classList.toggle("with-notes");
+        btnNotes.setAttribute("aria-pressed", String(active));
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+
+      btnPrev.addEventListener("click", () => renderSlide(currentIndex - 1));
+      btnNext.addEventListener("click", () => renderSlide(currentIndex + 1));
+      btnNotes.addEventListener("click", toggleNotes);
+      btnFullscreen.addEventListener("click", toggleFullscreen);
+      btnPrint.addEventListener("click", () => window.print());
+
+      document.addEventListener("keydown", (event) => {
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        const tag = event.target?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+        switch (event.key) {
+          case "ArrowRight":
+          case "PageDown":
+          case " ":
+            if (event.key === " " && tag === "BUTTON") return;
+            event.preventDefault();
+            renderSlide(currentIndex + 1);
+            break;
+          case "ArrowLeft":
+          case "PageUp":
+            event.preventDefault();
+            renderSlide(currentIndex - 1);
+            break;
+          case "Home":
+            event.preventDefault();
+            renderSlide(0);
+            break;
+          case "End":
+            event.preventDefault();
+            renderSlide(slides.length - 1);
+            break;
+          case "n":
+          case "N":
+            event.preventDefault();
+            toggleNotes();
+            break;
+          case "f":
+          case "F":
+            event.preventDefault();
+            toggleFullscreen();
+            break;
+        }
+      });
+
+      renderSlide(0);
+    })();
+  </script>
+</body>
+</html>
